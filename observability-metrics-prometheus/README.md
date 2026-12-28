@@ -90,7 +90,7 @@ prometheusCustomizations:
 
 The adapter can read metrics from [VictoriaMetrics](https://docs.victoriametrics.com/victoriametrics/) instead, with the bundled Prometheus turned off.
 
-If you're switching an existing installation, alert rules carry over but stored metrics don't. The old data volumes are kept, see [Removing the data volumes](#removing-the-data-volumes). CPU and HTTP metrics can read a few percent differently, because VictoriaMetrics [calculates `rate()` and `increase()` differently](https://docs.victoriametrics.com/victoriametrics/metricsql/), so check CPU alerts with tight thresholds.
+If you're switching an existing installation, alert rules carry over but stored metrics and Alertmanager silences don't. The old data volumes are kept, see [Removing the data volumes](#removing-the-data-volumes). CPU and HTTP metrics can read a few percent differently, because VictoriaMetrics [calculates `rate()` and `increase()` differently](https://docs.victoriametrics.com/victoriametrics/metricsql/), so check CPU alerts with tight thresholds.
 
 #### 1) Install the Prometheus operator CRDs
 
@@ -286,7 +286,10 @@ For finops-opencost, use these flags:
 
 #### Switching back to the bundled Prometheus
 
-Uninstall both releases, then install this module again as shown in [Installation](#installation). Alert rules are kept. If you use finops-opencost, install it again without the flags above.
+Uninstall both releases, then install this module again as shown in [Installation](#installation). Alert rules are kept.
+
+- If you use finops-opencost, run its install command again with `--reset-values` instead of the flags above, plus any other settings you need. Otherwise Helm keeps the old address.
+- If other clusters send metrics, install this module as the receiver. If you used the cluster version, also change the end of the exporters' `observabilityPlaneUrl` back to `/api/v1/write`.
 
 ```bash
 helm uninstall observability-metrics-prometheus vmks --namespace openriti-observability-plane
